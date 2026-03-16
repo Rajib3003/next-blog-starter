@@ -99,3 +99,9 @@ By using this project, students will learn how to:
 * Build modular APIs
 * Manage environment variables
 * Structure scalable backend projects
+
+
+
+
+# 2nd step
+* pnpm add -D prisma typescript tsx @types/node
