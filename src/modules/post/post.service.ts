@@ -14,17 +14,68 @@ const createPost = async (Payload: Prisma.PostCreateInput) : Promise<Post> => {
         throw error; 
     }
 }
-const getAllPosts = async () => {
+const getAllPosts = async ({ 
+    page, 
+    limit, 
+    search, 
+    isFeatured,
+    tags 
+}: { 
+    page: number; 
+    limit: number; 
+    search: string; 
+    isFeatured?: boolean;
+    tags: string[]; 
+}) => {
     try {
-        const result = await prisma.post.findMany({
-            select: {
-                id: true,
-                title: true,
-                content: true,
-                authorId: true
+        // console.log({isFeatured})
+        const where : any = {
+            AND: [
+                search && {
+                OR: [
+                    {
+                        title: {
+                            contains: search,
+                            mode: "insensitive"
+                        }
+                    },
+                    {
+                        content: {
+                            contains: search,
+                            mode: "insensitive"
+                        }
+                    }
+                ]
+            },
+            isFeatured !== undefined && {
+                isFeatured: isFeatured
+            },
+            (tags && tags.length > 0) && {
+                tags: {
+                    hasSome: tags
+                }
             }
+
+            ].filter(Boolean)
+        }
+        const offset = (page - 1) * limit;
+        const result = await prisma.post.findMany({
+            skip: offset,
+            take: limit,
+            where
         });
-        return result;
+        const total = await prisma.post.count({ where });
+        return {
+            data: result,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            }
+           
+
+        };
     } catch (error) {
         console.error("Error fetching posts:", error);
         throw error;

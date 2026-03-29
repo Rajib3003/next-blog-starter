@@ -8,7 +8,16 @@ const createPost = async (req: Request, res: Response) => {
 };
 
 const getAllPosts = async (req: Request, res: Response) => {
-    const result = await PostService.getAllPosts();
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
+    const search = req.query.search as string || "";
+    const isFeatured = req.query.isFeatured? req.query.isFeatured === "true" : undefined;
+    const tags = req.query.tags? (req.query.tags as string).split(",") : [];
+    const sortBy = req.query.sortBy as string || "createdAt";
+    const sortOrder = req.query.sortOrder as string || "desc";
+
+    // const offset = (page - 1) * limit;
+    const result = await PostService.getAllPosts({page, limit, search, isFeatured, tags});
     res.status(200).json(result);
 };
 
